@@ -117,7 +117,12 @@ static PCM_FORCE_INLINE void nscc_handle_loss_signal(ALGO_CTX_ARGS, pcm_uint *cu
     set_var_uint(VAR_QA_TRIGGER, 1);
 
     if (!nscc_quick_adapt(ALGO_CTX_PASS, 0, true, true, delta_nacked_bytes, cur_cwnd)) {
-        *cur_cwnd -= delta_nacked_bytes;
+        if (*cur_cwnd <= delta_nacked_bytes) {
+            *cur_cwnd = MSS;
+        } else {
+            pcm_uint new_cwnd = *cur_cwnd - delta_nacked_bytes;
+            *cur_cwnd = (new_cwnd < MSS) ? MSS : new_cwnd;
+        }
     }
 }
 
